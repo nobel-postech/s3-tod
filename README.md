@@ -74,22 +74,3 @@ python run_generate.py \
 | `--reverse`          | reverse slot order                                            |
 | `--should_continue`  | resume from latest checkpoint in `output_dir`                 |
 | `--save_total_limit` | cap number of saved checkpoints                               |
-
-## Changes from the original scripts
-
-Prompt/target text sent to the model is unchanged from the original. Changes are structural + bug fixes, verified against the paper's Algorithm 1:
-
-- Deduplicated `collate()`, tokenize+pad+device logic, and main/aux loss loops across `train()`/`evaluate()`
-- Moved constants/utils shared by both scripts into `common.py`
-- **Fix:** `evaluate()` skipped the `torch.tensor` conversion before `pad_sequence`, causing a runtime error
-- **Fix:** `evaluate()`'s aux loss used DST inputs (`inputs[task]`) instead of the actual aux yes/no questions (`aux_inputs[task]`)
-- **Fix:** `evaluate()` was missing the guard (skip missing/`"Not mentioned"` slots) that `train()` and Algorithm 1 both use when appending slot history to the prompt
-
-With these fixes, `evaluate()` now matches `train()` and the paper's described algorithm.
-
-## Note: slot key naming
-
-The two scripts use different keys for the same slot (both are included in `common.py`, with identical description/question text):
-
-- `run_generate.py`: `"user cognitive distortion"`
-- `run_language_modeling.py`: `"client cognitive distortion"`
